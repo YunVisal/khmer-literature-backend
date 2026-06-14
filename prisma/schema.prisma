@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Book {
+  id           String    @id @default(uuid())
+  title        String
+  author       String
+  summary      String    @db.Text
+  readingTime  Int       // Statically stored pre-calculated minutes
+  bookCoverUrl String
+  chapters     Chapter[]
+  createdAt    DateTime  @default(now())
+
+  @@map("books")
+}
+
+model Chapter {
+  id        String   @id @default(uuid())
+  bookId    String   @map("book_id")
+  title     String
+  content   String   @db.Text // Merged contents into chapters
+  sortOrder Int      @map("sort_order") // Explicit ordering field
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([bookId, sortOrder]) // Guarantees unique order positions per book
+  @@map("chapters")
+}

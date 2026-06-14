@@ -1,0 +1,17 @@
+Books
+- id
+- title
+- author
+- summary
+- reading_time
+- book_cover_url
+
+Chapters
+- id (PK)
+- book_id (FK - one to many)
+- title
+
+Contents
+- id (PK)
+- chapter_id (FK - one to one)
+- content
