@@ -8,7 +8,17 @@ const retrieveAllChapters = (bookId: string) => prisma.chapter.findMany({
 
 const retrieveChapterById = (chapterId: string) => prisma.chapter.findFirst({
     where: { id: chapterId },
-    select: { id: true, title: true, sortOrder: true, content: true }
+    select: { id: true, bookId: true, title: true, sortOrder: true, content: true }
 });
 
-export { retrieveAllChapters, retrieveChapterById }
+const retrivePreviousChapter = (bookId: string, sortOrder: number) => prisma.chapter.findFirst({
+    where: { bookId, sortOrder: { lt: sortOrder } },
+    select: { id: true, title: true }
+})
+
+const retriveNextChapter = (bookId: string, sortOrder: number) => prisma.chapter.findFirst({
+    where: { bookId, sortOrder: { gt: sortOrder } },
+    select: { id: true, title: true }
+})
+
+export { retrieveAllChapters, retrieveChapterById, retrivePreviousChapter, retriveNextChapter }
